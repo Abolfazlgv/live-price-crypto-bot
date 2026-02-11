@@ -2,7 +2,7 @@ require('dotenv').config();
 
 const TelegramBot = require('node-telegram-bot-api');
 const axios = require('axios');
-const express = require('express');   // ← اضافه شد
+const express = require('express');    
 
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const BASE_URL = 'https://apiv2.nobitex.ir';
@@ -13,19 +13,17 @@ if (!TOKEN) {
 }
 
 // ────────────────────────────────────────────────
-// بخش express برای health check و جلوگیری از ارور پورت
 const app = express();
-const PORT = process.env.PORT || 3000;   // Render حتماً process.env.PORT می‌فرسته
+const PORT = process.env.PORT || 3000; 
 
 app.get('/', (req, res) => {
-  res.status(200).send('ربات تلگرام نوبیتکس فعال است 🚀');
+  res.status(200).send('ربات تلگرام فعال است 🚀');
 });
 
 app.get('/health', (req, res) => {
   res.status(200).json({ status: 'ok', bot: 'running' });
 });
 
-// سرور را استارت کن → این خط باعث می‌شود Render پورت را تشخیص دهد
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`Health check server در حال اجرا روی پورت ${PORT}`);
 });
@@ -194,7 +192,7 @@ async function showMarketInfo(chatId, messageId, coin, pairType) {
   const formatPrice = (value) => {
     if (!value || isNaN(value)) return '—';
     let num = Number(value);
-    if (isIRT) num /= 10; // ریال به تومان
+    if (isIRT) num /= 10;
     return num.toLocaleString('fa-IR', {
       minimumFractionDigits: 0,
       maximumFractionDigits: coinInfo.decimals
@@ -253,5 +251,3 @@ bot.onText(/\/cancel/, (msg) => {
   userStates.delete(msg.from.id);
   bot.sendMessage(msg.chat.id, 'عملیات لغو شد ✅');
 });
-
-console.log('بات شروع به کار کرد...');
