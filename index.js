@@ -1,8 +1,8 @@
-// index.js
 require('dotenv').config();
 
 const TelegramBot = require('node-telegram-bot-api');
 const axios = require('axios');
+const express = require('express');   // ← اضافه شد
 
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const BASE_URL = 'https://apiv2.nobitex.ir';
@@ -11,6 +11,26 @@ if (!TOKEN) {
   console.error('TELEGRAM_BOT_TOKEN یافت نشد');
   process.exit(1);
 }
+
+// ────────────────────────────────────────────────
+// بخش express برای health check و جلوگیری از ارور پورت
+const app = express();
+const PORT = process.env.PORT || 3000;   // Render حتماً process.env.PORT می‌فرسته
+
+app.get('/', (req, res) => {
+  res.status(200).send('ربات تلگرام نوبیتکس فعال است 🚀');
+});
+
+app.get('/health', (req, res) => {
+  res.status(200).json({ status: 'ok', bot: 'running' });
+});
+
+// سرور را استارت کن → این خط باعث می‌شود Render پورت را تشخیص دهد
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`Health check server در حال اجرا روی پورت ${PORT}`);
+});
+
+// ────────────────────────────────────────────────
 
 const bot = new TelegramBot(TOKEN, { polling: true });
 
